@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d1a">
+<title>Campus Bin Monitor</title>
+<style>
+:root{color-scheme:dark light;--onacc:#04121c;
+--bg:#080d1a;--bg2:#0d1630;--card:rgba(18,27,50,.72);--ink:#e6edf7;--mute:#8da0c0;--line:rgba(120,160,255,.18);--track:#0f1a35;
+--acc:#22d3ee;--acc2:#6366f1;--ok:#34d399;--ok2:#10b981;--half:#fbbf24;--half2:#f59e0b;--full:#fb923c;--full2:#f97316;--leak:#ff4d6d;--leak2:#e11d48;
+--glow-leak:rgba(255,77,109,.38);--glow-full:rgba(251,146,60,.30);--glow-ok:rgba(52,211,153,.16)}
+@media (prefers-color-scheme:light){:root{--onacc:#fff;--bg:#eef3fb;--bg2:#dfe9fb;--card:rgba(255,255,255,.88);--ink:#0e1a33;--mute:#4d6188;--line:rgba(40,70,140,.2);--track:#d6e0f3;
+--acc:#0891b2;--acc2:#4f46e5;--ok:#059669;--ok2:#10b981;--half:#a16207;--half2:#ca8a04;--full:#c2410c;--full2:#ea580c;--leak:#dc2626;--leak2:#be123c;
+--glow-leak:rgba(220,38,38,.25);--glow-full:rgba(234,88,12,.2);--glow-ok:rgba(5,150,105,.12)}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;
+background:radial-gradient(900px 420px at 85% -10%,rgba(99,102,241,.28),transparent 60%),radial-gradient(700px 380px at 0% 0%,rgba(34,211,238,.18),transparent 60%),linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;
+padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(120,160,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,255,.06) 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+main{position:relative;max-width:680px;margin:0 auto;padding:18px 16px 28px}
+.mono,.id,.tile b,.col b,.live,.tag,.age{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:1.3rem;margin:6px 0;letter-spacing:.02em;display:flex;align-items:center;background:linear-gradient(90deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1::before{content:"";width:13px;height:13px;margin-right:11px;border-radius:3px;transform:rotate(45deg);background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 14px var(--acc)}
+.live{display:flex;align-items:center;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;box-shadow:0 0 0 0 var(--ok);animation:ping 2s infinite}
+.live.bad i{background:var(--leak);box-shadow:0 0 0 0 var(--leak)}
+@keyframes ping{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.tile{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tile::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--acc)}
+.tile.l::before{background:var(--leak)}.tile.f::before{background:var(--full)}.tile.o::before{background:var(--ok)}
+.tile b{display:block;font-size:2rem;line-height:1.1}.tile span{font-size:.7rem;color:var(--mute);text-transform:uppercase;letter-spacing:.1em}
+.tile.l b{color:var(--leak);text-shadow:0 0 18px var(--glow-leak)}.tile.f b{color:var(--full);text-shadow:0 0 18px var(--glow-full)}.tile.o b{color:var(--ok);text-shadow:0 0 18px var(--glow-ok)}
+.banner{background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;border-radius:14px;padding:13px 16px;margin-bottom:14px;font-weight:700;box-shadow:0 0 28px var(--glow-leak);animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 6px var(--glow-leak)}}
+.banner[hidden]{display:none}.banner small{display:block;font-weight:400;opacity:.92}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,.btn{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block;transition:border-color .2s,box-shadow .2s}
+button:hover,.btn:hover{border-color:var(--acc);box-shadow:0 0 14px rgba(34,211,238,.28)}
+button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--onacc);border-color:transparent;font-weight:700}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px 22px;margin-bottom:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--ok),var(--ok2));box-shadow:0 0 16px var(--ok)}
+.card.HALF::before{background:linear-gradient(var(--half),var(--half2));box-shadow:0 0 16px var(--half)}
+.card.FULL{border-color:var(--full);box-shadow:0 0 26px var(--glow-full)}
+.card.FULL::before{background:linear-gradient(var(--full),var(--full2));box-shadow:0 0 18px var(--full)}
+.card.LEAK{border-color:var(--leak);box-shadow:0 0 30px var(--glow-leak)}
+.card.LEAK::before{background:linear-gradient(var(--leak),var(--leak2));box-shadow:0 0 20px var(--leak)}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.id{font-weight:700;font-size:1.1rem;letter-spacing:.06em}.loc{color:var(--mute);font-size:.9rem}
+.tag{font-weight:700;font-size:.7rem;text-align:center;text-transform:uppercase;letter-spacing:.08em;padding:5px 10px;border-radius:999px;border:1px solid currentColor}
+.LEAK .tag{color:var(--leak)}.FULL .tag{color:var(--full)}.HALF .tag{color:var(--half)}.OK .tag{color:var(--ok)}
+.gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 6px}
+.col{text-align:center;font-size:.8rem}.col b{display:block;font-size:1.05rem}.col span{color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-size:.68rem}
+.tube{height:92px;background:var(--track);border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;margin-bottom:6px}
+.tube::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to top,transparent 0 9px,rgba(255,255,255,.09) 9px 10px)}
+.fv{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--ok2),var(--ok));box-shadow:0 0 16px var(--glow-ok);transition:height .6s}
+.fv.HALF{background:linear-gradient(to top,var(--half2),var(--half))}
+.fv.FULL{background:linear-gradient(to top,var(--full2),var(--full));box-shadow:0 0 16px var(--glow-full)}
+.leakmsg{font-weight:700;color:var(--leak);margin:8px 0 2px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.age{color:var(--mute);font-size:.72rem;margin-left:auto;letter-spacing:.04em}.age.off{color:var(--leak);font-weight:700}
+.cam{margin-top:12px}.cam img{width:100%;border-radius:12px;display:block;background:#000;border:1px solid var(--acc);box-shadow:0 0 24px rgba(34,211,238,.22)}
+.cam .meta{font-size:.8rem;color:var(--mute);margin-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.msg{color:var(--mute);font-size:.8rem;text-align:center;margin-top:16px;letter-spacing:.04em}
+.demo{border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:16px;font-size:.88rem;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>Campus bin monitor</h1><div class="live" id="live"><i></i><span>Connecting…</span></div></div>
+  <div class="tiles">
+    <div class="tile l"><b id="nL">0</b><span>Leaking</span></div>
+    <div class="tile f"><b id="nF">0</b><span>Full</span></div>
+    <div class="tile o"><b id="nO">0</b><span>OK</span></div>
+  </div>
+  <div class="banner" id="banner" role="alert" hidden></div>
+  <div class="bar">
+    <button id="fAll" aria-pressed="true">All bins</button>
+    <button id="fAtt" aria-pressed="false">Needs attention</button>
+  </div>
+  <div id="list"></div>
+  <p class="msg" id="conn"></p>
+  <div class="demo" id="demo" hidden>
+    Demo mode: simulated bins. Set <code>DB_URL</code> in the script to go live.
+    <div class="bar" style="margin:8px 0 0"><button id="simLeak">Toggle leak on BIN-02</button><button id="simFill">Fill BIN-03 plastic to 90%</button></div>
+  </div>
+</main>
+<script>
+// ====== CONFIG ======
+// Paste your Firebase Realtime Database URL (no slash at the end). Leave empty for demo mode.
+const DB_URL = "https://smart-bin-78681-default-rtdb.asia-southeast1.firebasedatabase.app";
+const POLL_MS = 3000;       // bin data refresh
+const CAM_MS = 8000;        // camera photo refresh (only while a bin's inside view is open)
+const FULL_AT = 80, HALF_AT = 50;
+const OFFLINE_MS = 60000;   // no update for this long = bin shown as offline
+// ====================
+
+const COMPS = [["paper","Paper"],["plastic","Plastic"],["metal","Metal"],["other","Other"]];
+const RANK = {LEAK:0, FULL:1, HALF:2, OK:3};
+const demo = !DB_URL;
+let bins = [], alerted = new Set(), filter = "all", lastSig = "";
+const open = new Set(), cams = {};
+const DEMO_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="#2b2f2d"/><text x="160" y="124" fill="#9aa9a3" font-family="sans-serif" font-size="16" text-anchor="middle">Demo camera view</text></svg>');
+
+let demoBins = [
+  {id:"BIN-01", paper:35, plastic:20, metal:10, other:40, leak:0, location:"Block A lobby", lat:3.0620, lng:101.6160},
+  {id:"BIN-02", paper:60, plastic:62, metal:30, other:55, leak:0, location:"Library entrance", lat:3.0624, lng:101.6171},
+  {id:"BIN-03", paper:40, plastic:78, metal:45, other:20, leak:0, location:"Cafeteria", lat:3.0615, lng:101.6165},
+  {id:"BIN-04", paper:12, plastic:5, metal:8, other:15, leak:0, location:"Engineering block", lat:3.0631, lng:101.6158}
+];
+
+const $ = id => document.getElementById(id);
+const levelOf = x => Math.max(0, Math.min(100, Number(x) || 0));
+const lv = v => v >= FULL_AT ? "FULL" : v >= HALF_AT ? "HALF" : "OK";
+const maxOf = b => Math.max(...COMPS.map(c => levelOf(b[c[0]])));
+const statusOf = b => b.leak ? "LEAK" : lv(maxOf(b));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ago(ms){ const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + "s ago" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago"; }
+
+async function load(){
+  if (demo){
+    demoBins.forEach(b => { b.updated = Date.now(); COMPS.forEach(c => { if (Math.random() < .12) b[c[0]] = Math.min(100, b[c[0]] + 1); }); });
+    return demoBins.map(b => ({...b}));
+  }
+  const res = await fetch(DB_URL.replace(/\/$/, "") + "/bins.json");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json() || {};
+  return Object.entries(data).map(([id, v]) => ({ id, ...v, leak: Number(v.leak) ? 1 : 0 }));
+}
+async function fetchCam(id){
+  if (demo){ cams[id] = {img: DEMO_IMG, t: Date.now() - 4000}; render(true); return; }
+  try {
+    const r = await fetch(DB_URL.replace(/\/$/, "") + "/cams/" + encodeURIComponent(id) + ".json");
+    const d = await r.json();
+    cams[id] = d && d.img ? d : null;
+  } catch (e) { cams[id] = null; }
+  render(true);
+}
+
+function camPanel(id){
+  const c = cams[id];
+  let body;
+  if (c === undefined) body = '<div class="meta">Loading photo…</div>';
+  else if (c === null) body = '<div class="meta">No camera photo yet. Check the camera board is powered and on Wi-Fi.</div>';
+  else body = '<img alt="Inside view of ' + esc(id) + '" src="' + c.img + '"><div class="meta"><span>Photo taken <span data-ts="' + (c.t || 0) + '"></span></span><button data-act="refresh" data-id="' + esc(id) + '">Refresh photo</button></div>';
+  return '<div class="cam">' + body + '</div>';
+}
+
+function card(b){
+  const off = b.updated && Date.now() - b.updated > OFFLINE_MS;
+  const fulls = COMPS.filter(c => levelOf(b[c[0]]) >= FULL_AT).map(c => c[1].toLowerCase());
+  const tag = b.status === "LEAK" ? "Leak detected" : b.status === "FULL" ? "Full: " + fulls.join(", ") : b.status === "HALF" ? "Half full" : "OK";
+  const cols = COMPS.map(c => { const v = levelOf(b[c[0]]);
+    return '<div class="col"><div class="tube" role="img" aria-label="' + c[1] + ' ' + v + ' percent"><div class="fv ' + lv(v) + '" style="height:' + v + '%"></div></div><b>' + v + '%</b><span>' + c[1] + '</span></div>'; }).join("");
+  const dir = "";
+  const isOpen = open.has(b.id);
+  return '<article class="card ' + b.status + '">' +
+    '<div class="row"><div><div class="id">' + esc(b.id) + '</div><div class="loc">' + esc(b.location || "Location not set") + '</div></div><div class="tag">' + esc(tag) + '</div></div>' +
+    '<div class="gauges">' + cols + '</div>' +
+    (b.leak ? '<div class="leakmsg">Water detected at the bottom of the bin.</div>' : '') +
+    '<div class="foot">' + dir + '<button data-act="cam" data-id="' + esc(b.id) + '" aria-expanded="' + isOpen + '">' + (isOpen ? "Hide inside view" : "Inside view") + '</button>' +
+    (b.updated ? '<span class="age' + (off ? " off" : "") + '">' + (off ? "Offline, last seen " : "Updated ") + '<span data-ts="' + b.updated + '"></span></span>' : '') + '</div>' +
+    (isOpen ? camPanel(b.id) : '') + '</article>';
+}
+
+function render(force){
+  bins.forEach(b => b.status = statusOf(b));
+  bins.sort((a, b) => RANK[a.status] - RANK[b.status] || maxOf(b) - maxOf(a));
+  const leaks = bins.filter(b => b.status === "LEAK"), fulls = bins.filter(b => b.status === "FULL");
+  $("nL").textContent = leaks.length; $("nF").textContent = fulls.length; $("nO").textContent = bins.length - leaks.length - fulls.length;
+  $("banner").hidden = !leaks.length;
+  $("banner").innerHTML = leaks.length ? "Leak at " + leaks.map(b => esc(b.id)).join(", ") + "<small>Check these first, then collect full bins.</small>" : "";
+  const now = new Set(leaks.map(b => b.id));
+  if ([...now].some(id => !alerted.has(id))) { document.title = "LEAK! Campus bin monitor"; }
+  if (!now.size) document.title = "Campus bin monitor";
+  alerted = now;
+
+  const sig = JSON.stringify([bins, [...open], filter, Object.keys(cams).map(k => cams[k] ? cams[k].t : k), Math.floor(Date.now() / 10000)]);
+  if (!force && sig === lastSig) return;
+  lastSig = sig;
+  const shown = filter === "att" ? bins.filter(b => b.status === "LEAK" || b.status === "FULL") : bins;
+  $("list").innerHTML = shown.map(card).join("") || "<p class='msg'>" + (bins.length ? "Nothing needs attention right now." : "No bins found yet. Power on a bin and wait a few seconds.") + "</p>";
+  tickAges();
+}
+function tickAges(){ document.querySelectorAll("[data-ts]").forEach(e => e.textContent = ago(Date.now() - Number(e.dataset.ts))); }
+
+async function tick(){
+  try { bins = await load(); render(); $("conn").textContent = "Checked " + new Date().toLocaleTimeString();
+    $("live").className = "live"; $("live").lastChild.textContent = demo ? "Demo" : "Live"; }
+  catch (e) { $("conn").textContent = "Can’t reach the database. Check Wi-Fi and DB_URL. Retrying…";
+    $("live").className = "live bad"; $("live").lastChild.textContent = "No connection"; }
+}
+
+$("list").addEventListener("click", e => {
+  const t = e.target.closest("button[data-act]"); if (!t) return;
+  const id = t.dataset.id;
+  if (t.dataset.act === "cam"){ if (open.has(id)) open.delete(id); else { open.add(id); fetchCam(id); } render(true); }
+  else if (t.dataset.act === "refresh") fetchCam(id);
+});
+function setFilter(f){ filter = f; $("fAll").setAttribute("aria-pressed", f === "all"); $("fAtt").setAttribute("aria-pressed", f === "att"); render(true); }
+$("fAll").onclick = () => setFilter("all"); $("fAtt").onclick = () => setFilter("att");
+if (demo){
+  $("demo").hidden = false;
+  $("simLeak").onclick = () => { const b = demoBins[1]; b.leak = b.leak ? 0 : 1; tick(); };
+  $("simFill").onclick = () => { demoBins[2].plastic = 90; tick(); };
+}
+tick(); setInterval(tick, POLL_MS); setInterval(tickAges, 1000);
+setInterval(() => open.forEach(id => fetchCam(id)), CAM_MS);
+</script>
+</body>
+</html>
