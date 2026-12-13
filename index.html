@@ -175,8 +175,8 @@ function render(force){
   $("banner").hidden = !leaks.length;
   $("banner").innerHTML = leaks.length ? "Leak at " + leaks.map(b => esc(b.id)).join(", ") + "<small>Check these first, then collect full bins.</small>" : "";
   const now = new Set(leaks.map(b => b.id));
-  if ([...now].some(id => !alerted.has(id))) { document.title = "LEAK! Campus bin monitor"; }
-  if (!now.size) document.title = "Campus bin monitor";
+  if ([...now].some(id => !alerted.has(id))) { document.title = "LEAK! Bin monitor"; }
+  if (!now.size) document.title = "Bin monitor";
   alerted = now;
 
   const sig = JSON.stringify([bins, [...open], filter, Object.keys(cams).map(k => cams[k] ? cams[k].t : k), Math.floor(Date.now() / 10000)]);
