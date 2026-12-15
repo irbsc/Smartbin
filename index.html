@@ -163,7 +163,7 @@ function card(b){
     '<div class="gauges">' + cols + '</div>' +
     (b.leak ? '<div class="leakmsg">Water detected at the bottom of the bin.</div>' : '') +
     '<div class="foot">' + dir + '<button data-act="cam" data-id="' + esc(b.id) + '" aria-expanded="' + isOpen + '">' + (isOpen ? "Hide inside view" : "Inside view") + '</button>' +
-    (b.updated ? '<span class="age' + (off ? " off" : "") + '">' + (off ? "Offline, last seen " : "Updated ") + '<span data-ts="' + b.updated + '"></span></span>' : '') + '</div>' +
+    (b.updated ? '<span class="age' + (off ? " off" : "") + '">' + (off ? "Offline, last seen " : "Updated ") + '<span data-ts="' + b.updated + '"></span>' + (b.lastScan ? ' · scanned <span data-ts="' + b.lastScan + '"></span>' : '') + '</span>' : '') + '</div>' +
     (isOpen ? camPanel(b.id) : '') + '</article>';
 }
 
