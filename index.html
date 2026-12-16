@@ -27,15 +27,12 @@ h1::before{content:"";width:13px;height:13px;margin-right:11px;border-radius:3px
 .live i{width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;box-shadow:0 0 0 0 var(--ok);animation:ping 2s infinite}
 .live.bad i{background:var(--leak);box-shadow:0 0 0 0 var(--leak)}
 @keyframes ping{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .tile{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .tile::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--acc)}
-.tile.l::before{background:var(--leak)}.tile.f::before{background:var(--full)}.tile.o::before{background:var(--ok)}
+.tile.f::before{background:var(--full)}.tile.o::before{background:var(--ok)}
 .tile b{display:block;font-size:2rem;line-height:1.1}.tile span{font-size:.7rem;color:var(--mute);text-transform:uppercase;letter-spacing:.1em}
-.tile.l b{color:var(--leak);text-shadow:0 0 18px var(--glow-leak)}.tile.f b{color:var(--full);text-shadow:0 0 18px var(--glow-full)}.tile.o b{color:var(--ok);text-shadow:0 0 18px var(--glow-ok)}
-.banner{background:linear-gradient(90deg,#be123c,#e11d48);color:#fff;border-radius:14px;padding:13px 16px;margin-bottom:14px;font-weight:700;box-shadow:0 0 28px var(--glow-leak);animation:glow 1.6s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 6px var(--glow-leak)}}
-.banner[hidden]{display:none}.banner small{display:block;font-weight:400;opacity:.92}
+.tile.f b{color:var(--full);text-shadow:0 0 18px var(--glow-full)}.tile.o b{color:var(--ok);text-shadow:0 0 18px var(--glow-ok)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 button,.btn{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block;transition:border-color .2s,box-shadow .2s}
 button:hover,.btn:hover{border-color:var(--acc);box-shadow:0 0 14px rgba(34,211,238,.28)}
@@ -46,12 +43,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .card.HALF::before{background:linear-gradient(var(--half),var(--half2));box-shadow:0 0 16px var(--half)}
 .card.FULL{border-color:var(--full);box-shadow:0 0 26px var(--glow-full)}
 .card.FULL::before{background:linear-gradient(var(--full),var(--full2));box-shadow:0 0 18px var(--full)}
-.card.LEAK{border-color:var(--leak);box-shadow:0 0 30px var(--glow-leak)}
-.card.LEAK::before{background:linear-gradient(var(--leak),var(--leak2));box-shadow:0 0 20px var(--leak)}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .id{font-weight:700;font-size:1.1rem;letter-spacing:.06em}.loc{color:var(--mute);font-size:.9rem}
 .tag{font-weight:700;font-size:.7rem;text-align:center;text-transform:uppercase;letter-spacing:.08em;padding:5px 10px;border-radius:999px;border:1px solid currentColor}
-.LEAK .tag{color:var(--leak)}.FULL .tag{color:var(--full)}.HALF .tag{color:var(--half)}.OK .tag{color:var(--ok)}
+.FULL .tag{color:var(--full)}.HALF .tag{color:var(--half)}.OK .tag{color:var(--ok)}
 .gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 6px}
 .col{text-align:center;font-size:.8rem}.col b{display:block;font-size:1.05rem}.col span{color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-size:.68rem}
 .tube{height:92px;background:var(--track);border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;margin-bottom:6px}
@@ -59,7 +54,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .fv{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--ok2),var(--ok));box-shadow:0 0 16px var(--glow-ok);transition:height .6s}
 .fv.HALF{background:linear-gradient(to top,var(--half2),var(--half))}
 .fv.FULL{background:linear-gradient(to top,var(--full2),var(--full));box-shadow:0 0 16px var(--glow-full)}
-.leakmsg{font-weight:700;color:var(--leak);margin:8px 0 2px}
 .foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .age{color:var(--mute);font-size:.72rem;margin-left:auto;letter-spacing:.04em}.age.off{color:var(--leak);font-weight:700}
 .cam{margin-top:12px}.cam img{width:100%;border-radius:12px;display:block;background:#000;border:1px solid var(--acc);box-shadow:0 0 24px rgba(34,211,238,.22)}
@@ -73,11 +67,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <main>
   <div class="top"><h1>Bin Monitor</h1><div class="live" id="live"><i></i><span>Connecting…</span></div></div>
   <div class="tiles">
-    <div class="tile l"><b id="nL">0</b><span>Leaking</span></div>
     <div class="tile f"><b id="nF">0</b><span>Full</span></div>
     <div class="tile o"><b id="nO">0</b><span>OK</span></div>
   </div>
-  <div class="banner" id="banner" role="alert" hidden></div>
   <div class="bar">
     <button id="fAll" aria-pressed="true">All bins</button>
     <button id="fAtt" aria-pressed="false">Needs attention</button>
@@ -86,38 +78,38 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
   <p class="msg" id="conn"></p>
   <div class="demo" id="demo" hidden>
     Demo mode: simulated bins. Set <code>DB_URL</code> in the script to go live.
-    <div class="bar" style="margin:8px 0 0"><button id="simLeak">Toggle leak on BIN-02</button><button id="simFill">Fill BIN-03 plastic to 90%</button></div>
+    <div class="bar" style="margin:8px 0 0"><button id="simFill">Fill BIN-03 plastic to 90%</button></div>
   </div>
 </main>
 <script>
 // ====== CONFIG ======
 // Paste your Firebase Realtime Database URL (no slash at the end). Leave empty for demo mode.
 const DB_URL = "https://smart-bin-78681-default-rtdb.asia-southeast1.firebasedatabase.app";
-const POLL_MS = 2000;       // bin data refresh
-const CAM_MS = 3000;        // camera photo refresh (only while a bin's inside view is open)
+const POLL_MS = 1000;       // bin data refresh
+const CAM_MS = 5000;        // backup refresh only: the photo normally arrives by live push the moment the camera uploads it
 const FULL_AT = 80, HALF_AT = 50;
 const OFFLINE_MS = 60000;   // no update for this long = bin shown as offline
 // ====================
 
 const COMPS = [["metal","Metal"],["plastic","Plastic"],["paper","Paper"],["other","Others"]];
-const RANK = {LEAK:0, FULL:1, HALF:2, OK:3};
+const RANK = {FULL:0, HALF:1, OK:2};
 const demo = !DB_URL;
-let bins = [], alerted = new Set(), filter = "all", lastSig = "";
+let bins = [], filter = "all", lastSig = "";
 const open = new Set(), cams = {};
 const DEMO_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="#2b2f2d"/><text x="160" y="124" fill="#9aa9a3" font-family="sans-serif" font-size="16" text-anchor="middle">Demo camera view</text></svg>');
 
 let demoBins = [
-  {id:"BIN-01", metal:35, plastic:20, paper:10, other:40, leak:0, location:"Block A lobby", lat:3.0620, lng:101.6160},
-  {id:"BIN-02", metal:60, plastic:62, paper:30, other:55, leak:0, location:"Library entrance", lat:3.0624, lng:101.6171},
-  {id:"BIN-03", metal:40, plastic:78, paper:45, other:20, leak:0, location:"Cafeteria", lat:3.0615, lng:101.6165},
-  {id:"BIN-04", metal:12, plastic:5, paper:8, other:15, leak:0, location:"Engineering block", lat:3.0631, lng:101.6158}
+  {id:"BIN-01", metal:35, plastic:20, paper:10, other:40, location:"Block A lobby", lat:3.0620, lng:101.6160},
+  {id:"BIN-02", metal:60, plastic:62, paper:30, other:55, location:"Library entrance", lat:3.0624, lng:101.6171},
+  {id:"BIN-03", metal:40, plastic:78, paper:45, other:20, location:"Cafeteria", lat:3.0615, lng:101.6165},
+  {id:"BIN-04", metal:12, plastic:5, paper:8, other:15, location:"Engineering block", lat:3.0631, lng:101.6158}
 ];
 
 const $ = id => document.getElementById(id);
 const levelOf = x => Math.max(0, Math.min(100, Number(x) || 0));
 const lv = v => v >= FULL_AT ? "FULL" : v >= HALF_AT ? "HALF" : "OK";
 const maxOf = b => Math.max(...COMPS.map(c => levelOf(b[c[0]])));
-const statusOf = b => b.leak ? "LEAK" : lv(maxOf(b));
+const statusOf = b => lv(maxOf(b));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function ago(ms){ const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? s + "s ago" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago"; }
 
@@ -129,8 +121,29 @@ async function load(){
   const res = await fetch(DB_URL.replace(/\/$/, "") + "/bins.json");
   if (!res.ok) throw new Error("HTTP " + res.status);
   const data = await res.json() || {};
-  return Object.entries(data).map(([id, v]) => ({ id, ...v, leak: Number(v.leak) ? 1 : 0 }));
+  return Object.entries(data).map(([id, v]) => ({ id, ...v }));
 }
+// Live push: Firebase sends the new photo to this page the moment the camera uploads it (no waiting for a timer).
+const streams = {};
+function startStream(id){
+  if (demo || streams[id] || !window.EventSource) return;
+  const es = new EventSource(DB_URL.replace(/\/$/, "") + "/cams/" + encodeURIComponent(id) + ".json");
+  streams[id] = es;
+  const apply = (path, data) => {
+    if (path === "/") { if (data === null) return; cams[id] = Object.assign({}, cams[id] || {}, data); }
+    else { cams[id] = cams[id] || {}; cams[id][path.slice(1)] = data; }
+    if (!cams[id] || !cams[id].img) return;
+    const img = document.querySelector('img[data-cam="' + id + '"]');
+    if (img) { img.src = cams[id].img; const ts = img.parentNode.querySelector("[data-ts]"); if (ts) ts.dataset.ts = cams[id].t || Date.now(); }
+    else render(true);
+  };
+  const handler = ev => { try { const m = JSON.parse(ev.data); apply(m.path, m.data); } catch (e) {} };
+  es.addEventListener("put", handler);
+  es.addEventListener("patch", handler);
+  es.onerror = () => { es.close(); delete streams[id]; if (open.has(id)) setTimeout(() => startStream(id), 3000); };
+}
+function stopStream(id){ if (streams[id]) { streams[id].close(); delete streams[id]; } }
+
 async function fetchCam(id){
   if (demo){ cams[id] = {img: DEMO_IMG, t: Date.now() - 4000}; render(true); return; }
   try {
@@ -146,14 +159,14 @@ function camPanel(id){
   let body;
   if (c === undefined) body = '<div class="meta">Loading photo…</div>';
   else if (c === null) body = '<div class="meta">No camera photo yet. Check the camera board is powered and on Wi-Fi.</div>';
-  else body = '<img alt="Inside view of ' + esc(id) + '" src="' + c.img + '"><div class="meta"><span>Photo taken <span data-ts="' + (c.t || 0) + '"></span></span><button data-act="refresh" data-id="' + esc(id) + '">Refresh photo</button></div>';
+  else body = '<img data-cam="' + esc(id) + '" alt="Inside view of ' + esc(id) + '" src="' + c.img + '"><div class="meta"><span>Photo taken <span data-ts="' + (c.t || 0) + '"></span></span><button data-act="refresh" data-id="' + esc(id) + '">Refresh photo</button></div>';
   return '<div class="cam">' + body + '</div>';
 }
 
 function card(b){
   const off = b.updated && Date.now() - b.updated > OFFLINE_MS;
   const fulls = COMPS.filter(c => levelOf(b[c[0]]) >= FULL_AT).map(c => c[1].toLowerCase());
-  const tag = b.status === "LEAK" ? "Leak detected" : b.status === "FULL" ? "Full: " + fulls.join(", ") : b.status === "HALF" ? "Half full" : "OK";
+  const tag = b.status === "FULL" ? "Full: " + fulls.join(", ") : b.status === "HALF" ? "Half full" : "OK";
   const cols = COMPS.map(c => { const v = levelOf(b[c[0]]);
     return '<div class="col"><div class="tube" role="img" aria-label="' + c[1] + ' ' + v + ' percent"><div class="fv ' + lv(v) + '" style="height:' + v + '%"></div></div><b>' + v + '%</b><span>' + c[1] + '</span></div>'; }).join("");
   const dir = "";
@@ -161,7 +174,6 @@ function card(b){
   return '<article class="card ' + b.status + '">' +
     '<div class="row"><div><div class="id">' + esc(b.id) + '</div><div class="loc">' + esc(b.location || "Location not set") + '</div></div><div class="tag">' + esc(tag) + '</div></div>' +
     '<div class="gauges">' + cols + '</div>' +
-    (b.leak ? '<div class="leakmsg">Water detected at the bottom of the bin.</div>' : '') +
     '<div class="foot">' + dir + '<button data-act="cam" data-id="' + esc(b.id) + '" aria-expanded="' + isOpen + '">' + (isOpen ? "Hide inside view" : "Inside view") + '</button>' +
     (b.updated ? '<span class="age' + (off ? " off" : "") + '">' + (off ? "Offline, last seen " : "Updated ") + '<span data-ts="' + b.updated + '"></span>' + (b.lastScan ? ' · scanned <span data-ts="' + b.lastScan + '"></span>' : '') + '</span>' : '') + '</div>' +
     (isOpen ? camPanel(b.id) : '') + '</article>';
@@ -170,19 +182,13 @@ function card(b){
 function render(force){
   bins.forEach(b => b.status = statusOf(b));
   bins.sort((a, b) => RANK[a.status] - RANK[b.status] || maxOf(b) - maxOf(a));
-  const leaks = bins.filter(b => b.status === "LEAK"), fulls = bins.filter(b => b.status === "FULL");
-  $("nL").textContent = leaks.length; $("nF").textContent = fulls.length; $("nO").textContent = bins.length - leaks.length - fulls.length;
-  $("banner").hidden = !leaks.length;
-  $("banner").innerHTML = leaks.length ? "Leak at " + leaks.map(b => esc(b.id)).join(", ") + "<small>Check these first, then collect full bins.</small>" : "";
-  const now = new Set(leaks.map(b => b.id));
-  if ([...now].some(id => !alerted.has(id))) { document.title = "LEAK! Bin Monitor"; }
-  if (!now.size) document.title = "Bin Monitor";
-  alerted = now;
+  const fulls = bins.filter(b => b.status === "FULL");
+  $("nF").textContent = fulls.length; $("nO").textContent = bins.length - fulls.length;
 
   const sig = JSON.stringify([bins, [...open], filter, Object.keys(cams).map(k => cams[k] ? cams[k].t : k), Math.floor(Date.now() / 10000)]);
   if (!force && sig === lastSig) return;
   lastSig = sig;
-  const shown = filter === "att" ? bins.filter(b => b.status === "LEAK" || b.status === "FULL") : bins;
+  const shown = filter === "att" ? bins.filter(b => b.status === "FULL") : bins;
   $("list").innerHTML = shown.map(card).join("") || "<p class='msg'>" + (bins.length ? "Nothing needs attention right now." : "No bins found yet. Power on a bin and wait a few seconds.") + "</p>";
   tickAges();
 }
@@ -198,14 +204,13 @@ async function tick(){
 $("list").addEventListener("click", e => {
   const t = e.target.closest("button[data-act]"); if (!t) return;
   const id = t.dataset.id;
-  if (t.dataset.act === "cam"){ if (open.has(id)) open.delete(id); else { open.add(id); fetchCam(id); } render(true); }
+  if (t.dataset.act === "cam"){ if (open.has(id)) { open.delete(id); stopStream(id); } else { open.add(id); fetchCam(id); startStream(id); } render(true); }
   else if (t.dataset.act === "refresh") fetchCam(id);
 });
 function setFilter(f){ filter = f; $("fAll").setAttribute("aria-pressed", f === "all"); $("fAtt").setAttribute("aria-pressed", f === "att"); render(true); }
 $("fAll").onclick = () => setFilter("all"); $("fAtt").onclick = () => setFilter("att");
 if (demo){
   $("demo").hidden = false;
-  $("simLeak").onclick = () => { const b = demoBins[1]; b.leak = b.leak ? 0 : 1; tick(); };
   $("simFill").onclick = () => { demoBins[2].plastic = 90; tick(); };
 }
 tick(); setInterval(tick, POLL_MS); setInterval(tickAges, 1000);
