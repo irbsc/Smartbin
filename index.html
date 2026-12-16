@@ -99,7 +99,7 @@ const FULL_AT = 80, HALF_AT = 50;
 const OFFLINE_MS = 60000;   // no update for this long = bin shown as offline
 // ====================
 
-const COMPS = [["paper","Paper"],["plastic","Plastic"],["metal","Metal"],["other","Other"]];
+const COMPS = [["metal","Metal"],["plastic","Plastic"],["paper","Paper"],["other","Others"]];
 const RANK = {LEAK:0, FULL:1, HALF:2, OK:3};
 const demo = !DB_URL;
 let bins = [], alerted = new Set(), filter = "all", lastSig = "";
@@ -107,10 +107,10 @@ const open = new Set(), cams = {};
 const DEMO_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="#2b2f2d"/><text x="160" y="124" fill="#9aa9a3" font-family="sans-serif" font-size="16" text-anchor="middle">Demo camera view</text></svg>');
 
 let demoBins = [
-  {id:"BIN-01", paper:35, plastic:20, metal:10, other:40, leak:0, location:"Block A lobby", lat:3.0620, lng:101.6160},
-  {id:"BIN-02", paper:60, plastic:62, metal:30, other:55, leak:0, location:"Library entrance", lat:3.0624, lng:101.6171},
-  {id:"BIN-03", paper:40, plastic:78, metal:45, other:20, leak:0, location:"Cafeteria", lat:3.0615, lng:101.6165},
-  {id:"BIN-04", paper:12, plastic:5, metal:8, other:15, leak:0, location:"Engineering block", lat:3.0631, lng:101.6158}
+  {id:"BIN-01", metal:35, plastic:20, paper:10, other:40, leak:0, location:"Block A lobby", lat:3.0620, lng:101.6160},
+  {id:"BIN-02", metal:60, plastic:62, paper:30, other:55, leak:0, location:"Library entrance", lat:3.0624, lng:101.6171},
+  {id:"BIN-03", metal:40, plastic:78, paper:45, other:20, leak:0, location:"Cafeteria", lat:3.0615, lng:101.6165},
+  {id:"BIN-04", metal:12, plastic:5, paper:8, other:15, leak:0, location:"Engineering block", lat:3.0631, lng:101.6158}
 ];
 
 const $ = id => document.getElementById(id);
